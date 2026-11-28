@@ -1,0 +1,14 @@
+Metadata-Version: 2.4
+Name: so101-amp
+Version: 0.1.0
+Summary: An agentic manipulation policy harness (after Apple's AMP1) for the LeRobot SO-101: code-as-policy with Claude, calibration, verified pick and place, benchmarks, practice memory.
+Requires-Python: >=3.10
+Requires-Dist: numpy>=1.26
+Requires-Dist: scipy>=1.11
+Requires-Dist: opencv-contrib-python>=4.8
+Requires-Dist: pyyaml>=6
+Requires-Dist: pillow>=10
+Provides-Extra: real
+Requires-Dist: lerobot[feetech]; extra == "real"
+Provides-Extra: test
+Requires-Dist: pytest; extra == "test"

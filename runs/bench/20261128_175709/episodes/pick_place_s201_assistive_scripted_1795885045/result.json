@@ -1,0 +1,60 @@
+{
+ "episode": "pick_place_s201_assistive_scripted_1795885045",
+ "task": "pick_place",
+ "seed": 201,
+ "harness": "assistive",
+ "overlays": [],
+ "calibration": "truth",
+ "policy": "scripted",
+ "model": null,
+ "success": true,
+ "steps": 289,
+ "sim_motion_s": 14.5,
+ "turns": 5,
+ "usage": {
+  "input_tokens": 0,
+  "output_tokens": 0
+ },
+ "ended": "script done",
+ "wall_s": 4.3,
+ "calls": 11,
+ "disturbance": null,
+ "report_belief": "unsure",
+ "truth": {
+  "boxes": [
+   {
+    "id": "plate",
+    "xy": [
+     0.22562916168811725,
+     -0.09661430820729791
+    ],
+    "z": 0.0,
+    "size": [
+     0.09,
+     0.09,
+     0.005
+    ],
+    "yaw": 0.0,
+    "kind": "plate",
+    "held": false
+   },
+   {
+    "id": "cube",
+    "xy": [
+     0.22319139667004026,
+     -0.09283035797989099
+    ],
+    "z": 0.005,
+    "size": [
+     0.026007340125436068,
+     0.026007340125436068,
+     0.026007340125436068
+    ],
+    "yaw": 0.010082010067354546,
+    "kind": "cube",
+    "held": false
+   }
+  ],
+  "t": 14.250000000000064
+ }
+}

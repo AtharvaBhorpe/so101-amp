@@ -1,0 +1,54 @@
+# The real SO-101 setup. Copy to config/robot.local.yaml to keep your own values out of git;
+# `amp` reads robot.local.yaml first if it exists.
+
+robot:
+  kind: so101                 # so101 (LeRobot) | sim
+  port: /dev/ttyACM0          # `lerobot-find-port` tells you which
+  id: follower                # calibration: copied from so_arm101_pgripper/config/hardware (matches the motors' EEPROM)
+  tool: pgripper               # stock SO-101 gripper | pgripper (NormaCore parallel gripper)
+  joint_sign: [1, 1, 1, 1, 1] # flip a joint whose motor turns the other way to the URDF
+  joint_offset_deg: [0, 0, 0, 0, -50.55]   # wrist_roll: so_arm101_pgripper's range (260..2686) is not centred on its zero (tick 2048)
+  # from so_arm101_pgripper's joint_limits.yaml, 3 deg inside each stop (wrist_roll's range is one-sided: -157..+56 deg)
+  joint_limits_rad: [[-1.87, 1.87], [-1.72, 1.72], [-1.55, 1.55], [-1.60, 1.60], [-2.69, 0.92]]
+  gripper_closed: 0           # LeRobot gripper.pos (0..100) when the jaws touch
+  gripper_open: 100           # ... and fully open
+  jaw_max_m: 0.051            # widest object the jaws close on (measure it)
+  rate_hz: 50                 # control rate for streaming joint goals
+  stall_deg: 8                # a joint this far behind its goal ...
+  stall_s: 0.35               # ... for this long stops the motion (something is in the way)
+  settle_corrections: 2       # read-after-move nudges for the soft servos
+  max_relative_target_deg: 20 # LeRobot's own per-command clamp; with the servos' 0.15 s lag this caps speed near 130 deg/s
+  q_home: [0.0, -1.70, 0.35, 1.45, 0.0]   # up and back: out of the scene camera's way, wrist camera looking forward
+  table_clearance_m: 0.008    # fingertips never planned lower than this above the table
+
+cameras:
+  scene:
+    driver: oak               # OAK-D Lite, top view: colour (undistorted on the device, factory intrinsics) + stereo depth
+    width: 1280
+    height: 720
+    fps: 10
+    role: scene
+  wrist:
+    device: 4                 # Innomaker U20CAM on the pgripper
+    width: 1280
+    height: 720
+    role: wrist
+    intrinsics: config/calib/wrist_camera_info.yaml   # from so_arm101_pgripper (gripper_camera_calibration.yaml)
+
+calibration:
+  dir: config/calib
+  scene_camera: scene
+  wrist_camera: wrist
+  board: {chess: [9, 6], size: 0.025, thickness: 0.0}   # the 10x7 checkerboard, 25 mm squares; thickness: the cardboard under it (measure)
+  # printed marker grid instead: board: {rows: 5, cols: 7, size: 0.027, sep: 0.010, first_id: 0}
+  # dense board: the pgripper's camera (tilted 25 deg, 37 deg tall view) keeps more markers in view close up
+  table_tags: {size: 0.0191}   # loose AprilTags lying flat on the table: the wrist camera's target (`amp calibrate wrist`). Do not move them between the survey and the end of the run
+  gripper_marker: {id: 102, size: 0.0191, normal_tcp: [0.02, 0.76, -0.65]}   # AprilTag 25h9 id 2 (tags are 100 + id), black square 19.1 mm
+  charuco: {squares: [7, 5], square: 0.035, marker: 0.026}
+
+workspace:
+  box: [0.06, 0.40, -0.25, 0.25, 0.0, 0.30]   # xmin xmax ymin ymax zmin zmax, base frame
+  control_dt: 0.05            # one budget step per 50 ms of motion
+
+perception:
+  segmenter: sam3              # object masks from SAM3 on the GPU (ep.segment, the wrist check); remove to use colour flood-fill

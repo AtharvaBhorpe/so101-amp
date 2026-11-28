@@ -1,0 +1,26 @@
+[project]
+name = "so101-amp"
+version = "0.1.0"
+description = "An agentic manipulation policy harness (after Apple's AMP1) for the LeRobot SO-101: code-as-policy with Claude, calibration, verified pick and place, benchmarks, practice memory."
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "opencv-contrib-python>=4.8",
+  "pyyaml>=6",
+  "pillow>=10",
+]
+
+[project.optional-dependencies]
+real = ["lerobot[feetech]", "depthai>=3", "rerun-sdk", "transformers>=5"]
+test = ["pytest"]
+
+[project.scripts]
+amp = "amp101.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["amp101*", "bench*"]

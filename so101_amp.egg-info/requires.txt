@@ -1,0 +1,11 @@
+numpy>=1.26
+scipy>=1.11
+opencv-contrib-python>=4.8
+pyyaml>=6
+pillow>=10
+
+[real]
+lerobot[feetech]
+
+[test]
+pytest

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+runs/
+markers/
+config/*.local.yaml
+config/calib/
+workspace/images/
+workspace/scratch/
+workspace/state/
+videos/
+kernel.log
+third_party/
+config/calib.bak_*/

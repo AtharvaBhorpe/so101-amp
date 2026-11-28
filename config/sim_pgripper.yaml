@@ -1,0 +1,26 @@
+# The simulated SO-101 with the NormaCore pgripper: tool point, wrist camera pose and lens from so_arm101_pgripper.
+robot:
+  kind: sim
+  tool: pgripper
+  seed: 0
+  errors: true                # homing offsets, servo sag, backlash, camera mount errors
+  jaw_max_m: 0.051            # two fingers, 25.5 mm each
+  q_home: [0.0, -1.70, 0.35, 1.45, 0.0]   # up and back: out of the scene camera's way, wrist camera looking forward
+  table_clearance_m: 0.008
+
+cameras:
+  scene: {role: scene, width: 1280, height: 720}
+  wrist: {role: wrist, width: 1280, height: 720}
+
+calibration:
+  dir: runs/sim_calib_pgripper
+  scene_camera: scene
+  wrist_camera: wrist
+  board: {rows: 3, cols: 4, size: 0.05, sep: 0.02, first_id: 0}
+  gripper_marker: {id: 40, size: 0.03}
+  charuco: {squares: [7, 5], square: 0.035, marker: 0.026}
+  sim_intrinsics: true        # the simulator's lenses are known; skip step 1
+
+workspace:
+  box: [0.06, 0.40, -0.25, 0.25, 0.0, 0.30]
+  control_dt: 0.05

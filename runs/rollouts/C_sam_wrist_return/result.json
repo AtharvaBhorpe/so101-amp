@@ -1,0 +1,83 @@
+{
+ "wrist_check": true,
+ "started": "15:57:02",
+ "object": "obj1",
+ "object_label": "pink \u00b7 4x4x2 cm",
+ "start_xy": [
+  0.2402,
+  -0.1712
+ ],
+ "start_yaw": 4.9636,
+ "target_xy": [
+  0.2805,
+  0.0213
+ ],
+ "pick_ok": true,
+ "pick_message": "picked and lifted",
+ "pick_attempts": [
+  {
+   "stage": "wrist_check",
+   "ok": true,
+   "dx_mm": 5.6,
+   "dy_mm": -1.2,
+   "shift_mm": 5.7,
+   "dyaw_deg": -2.5,
+   "size_seen_mm": [
+    51,
+    38
+   ],
+   "fit": 0.9,
+   "applied": true
+  },
+  {
+   "stage": "lift_test",
+   "ok": true,
+   "why": "held",
+   "gripper_measured": 0.384,
+   "gripper": "closed",
+   "wrist_points": 179474,
+   "stopped": null
+  },
+  {
+   "stage": "lift",
+   "ok": true,
+   "why": "held",
+   "gripper_measured": 0.379
+  }
+ ],
+ "pick_seconds": 35.5,
+ "wrist": [
+  {
+   "ok": true,
+   "dx_mm": 5.6,
+   "dy_mm": -1.2,
+   "shift_mm": 5.7,
+   "dyaw_deg": -2.5,
+   "size_seen_mm": [
+    51,
+    38
+   ],
+   "fit": 0.9,
+   "applied": true
+  }
+ ],
+ "place_ok": true,
+ "place_message": "placed",
+ "place_attempts": [
+  {
+   "stage": "place",
+   "ok": true,
+   "dist_m": 0.0024,
+   "relation": null
+  }
+ ],
+ "place_seconds": 17.8,
+ "end_xy": [
+  0.2784,
+  0.0214
+ ],
+ "place_error_mm": 2.2,
+ "success": true,
+ "total_seconds": 74.4,
+ "robot_steps": 466
+}

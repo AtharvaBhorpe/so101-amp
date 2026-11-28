@@ -1,0 +1,32 @@
+{
+ "by_variant": {
+  "assistive": {
+   "n": 2,
+   "success": 2,
+   "rate": 1.0,
+   "ci95": [
+    0.342,
+    1.0
+   ]
+  }
+ },
+ "by_task": [
+  {
+   "variant": "assistive",
+   "task": "pick_place",
+   "n": 2,
+   "success": 2,
+   "rate": 1.0,
+   "ci95": [
+    0.342,
+    1.0
+   ],
+   "motion_s_mean_success": 14.6,
+   "turns_mean": 5.0,
+   "sdk_calls_mean": 11.0,
+   "tokens_mean": 0,
+   "wall_s_mean": 10.3,
+   "belief_matches": 0
+  }
+ ]
+}

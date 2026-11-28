@@ -337,7 +337,7 @@ class Episode:
         return o
 
     def segment(self, cam: str, u: int, v: int, color_tol: float | None = None, label: str | None = None) -> dict:
-        """Grow one object from a pixel by colour (no depth), lift it to a box on the table, add it."""
+        """One object from a pixel (SAM3 mask, or colour flood-fill), as a box on the table; its height from depth where there is depth."""
         c = self.camera(cam)
         img = self.S.frame(cam)
         mask = perception.object_mask(img, u, v, self.S.segmenter, color_tol)
@@ -345,7 +345,10 @@ class Episode:
             raise HarnessError("the region from that pixel is too small: click inside the object, or give color_tol (0.08..0.2)")
         cnts, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
         cnt = max(cnts, key=cv2.contourArea)
-        fit = perception.lift_blob(self.S.models[cam], np.array(c["T_world_cam"]), cnt.reshape(-1, 2), self.S.table_z, img.shape, img)
+        hm = self.S.height_map(cam)  # with depth, the height is measured (a view from above cannot tell it from the outline)
+        m8 = mask.astype(np.uint8)
+        h = None if hm is None else perception.blob_height(hm, m8, m8 * 255, np.zeros(mask.shape, bool))
+        fit = perception.lift_blob(self.S.models[cam], np.array(c["T_world_cam"]), cnt.reshape(-1, 2), self.S.table_z, img.shape, img, height=h)
         if fit is None:
             raise HarnessError("could not fit a box standing on the table to that region")
         col = np.median(img[mask], axis=0)

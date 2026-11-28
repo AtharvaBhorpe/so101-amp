@@ -11,3 +11,4 @@ videos/
 kernel.log
 third_party/
 config/calib.bak_*/
+workspace/.claude/

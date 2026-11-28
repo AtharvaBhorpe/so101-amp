@@ -47,10 +47,15 @@ def show(x, caption=None):
 
 G = {"rh": rh, "np": np, "Image": Image, "show": show, "__name__": "__main__"}
 if os.environ.get("AMP_CONNECT", "1") == "1":
-    try:
-        G["ep"] = rh.connect()
-    except Exception as e:
-        print(f"could not connect to the episode server: {e}", file=sys.stderr)
+    for _ in range(60):  # started together with `amp serve`, which takes about 15 s to come up
+        try:
+            G["ep"] = rh.connect()
+            break
+        except ConnectionRefusedError:
+            time.sleep(1)
+        except Exception as e:
+            print(f"could not connect to the episode server: {e}", file=sys.stderr)
+            break
 signal.signal(signal.SIGINT, signal.default_int_handler)
 for line in sys.stdin:
     msg = json.loads(line)

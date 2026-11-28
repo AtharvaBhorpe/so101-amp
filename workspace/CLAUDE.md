@@ -14,6 +14,13 @@ amp py 'show(ep.annotate("scene"), "ids"); show(ep.rgb("wrist"), "wrist")'
 amp py -f scratch/plan.py
 ```
 
+On this machine `amp` on PATH is a different program: write `../.venv/bin/amp py ...` from
+`workspace/`, with no `cd` in front (`.claude/settings.json` runs exactly that command outside the
+sandbox, since the kernel is on 127.0.0.1; a `cd` keeps it sandboxed and it fails).
+
+Known routines live in `scratch/` (e.g. `scratch/cup_place.py` for the black cup); read their
+docstring and run them with one `amp py` call instead of stepping by hand.
+
 `show(...)` saves an image and prints `[image: /abs/path.jpg]`: open it with the Read tool to see
 it. Look at the cameras before every motion and after it.
 

@@ -1,7 +1,8 @@
 # Debrief: learn from practice
 
 <!-- Procedure after AMP1+'s few-shot practice (github.com/apple-aiml-research/ml-amp,
-docs/practice.md, src/amp/practice/debrief.py); wording is this project's. -->
+docs/practice.md, src/amp/practice/debrief.py), with a few sentences adapted from it under Apple's
+licence (ACKNOWLEDGEMENTS.md); the rest of the wording is this project's. -->
 
 You just ran practice episodes on an SO-101 arm (you can see one of them above, or in the
 history). This is a debrief, outside any episode: nothing you do now moves the robot or changes

@@ -1,5 +1,8 @@
 # Acting with this robot: the assistive calls
 
+<!-- Call names and some rows follow Apple's AMP1 assistive reference
+(github.com/apple-aiml-research/ml-amp), adapted under Apple's licence (ACKNOWLEDGEMENTS.md). -->
+
 Besides timed waypoints, this harness plans picks, places and moves for you. Examine a candidate
 before taking it (draw it with `annotate(cam, poses=[c["tcp"]])` or `annotate(cam, grasps=cands)`);
 do not take the first one unexamined.

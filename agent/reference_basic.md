@@ -1,5 +1,8 @@
 # SDK reference
 
+<!-- Call names, signatures and some table rows follow Apple's AMP1 SDK reference
+(github.com/apple-aiml-research/ml-amp), adapted under Apple's licence (ACKNOWLEDGEMENTS.md). -->
+
 `rh` is the SDK, `ep` your episode. Every call is a method of `ep` unless written `rh.…`.
 Everything is free (no steps) except calls marked **motion**. A refused call raises
 `rh.HarnessError` whose message says what to fix; after the episode ends every call raises

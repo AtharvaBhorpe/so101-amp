@@ -252,8 +252,10 @@ class Tracker:
     def update(self, dets: list[Obj], held_id: str | None, tcp_xy=None, now: float | None = None) -> None:
         now = time.time() if now is None else now  # the robot's clock: simulated time in the simulator
         dets = [d for d in dets if not any(np.hypot(*(d.center[:2] - xy)) < r for xy, r in self.forgotten)]
-        # an agent object suppresses perceived ones that overlap it
-        dets = [d for d in dets if not any(np.hypot(*(d.center[:2] - a.center[:2])) < max(a.size[:2]) * 0.6 for a in self.agent.values())]
+        # an agent object suppresses a perceived one that is the same thing (same place, about as tall and as long),
+        # not something standing on it: a cube put on a flat mat the agent defined must still be seen
+        dets = [d for d in dets if not any(np.hypot(*(d.center[:2] - a.center[:2])) < max(a.size[:2]) * 0.6 and abs(d.top_z - a.top_z) < 0.01
+                                           and abs(max(d.size[:2]) - max(a.size[:2])) < 0.025 for a in self.agent.values())]  # fmt: skip
         known = [o for o in self.objects.values() if o.id != held_id]
         if known and dets:
             cost = np.array([[np.hypot(*(o.center[:2] - d.center[:2])) + (0.0 if colour_name(o.color[::-1]) == colour_name(d.color[::-1]) else 0.08)

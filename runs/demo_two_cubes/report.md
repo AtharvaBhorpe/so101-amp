@@ -27,3 +27,18 @@ The "blue cube" is a pale mint foam block; the placing zone is a flat black foam
 - **Confirmation on top of an agent-defined object does not work.** Detections that overlap an object the agent
   added are dropped (so the agent's box wins), which also hides anything placed on it: `place_verified` returns
   "could not confirm" and the agent has to judge from the picture, as it did here.
+
+## Follow-up: the three problems above, corrected and re-run (`runs/demo_two_cubes_2/`)
+
+- **Agent-added objects are followed.** On every look, each one is checked against the picture with a SAM3 mask
+  from a point inside its box; if the mask no longer covers the box, the surroundings are searched for a mask of
+  the same size and colour and the box is moved there. Test on the real table: the foam's box was put 33 mm off
+  and 25 deg turned on purpose; one look later it was back within 1.2 mm and 0.2 deg (`images/003…`, `images/004…`).
+- **Release clearance is checked.** Place candidates and place plans are now also checked with the jaws fully
+  open, and refused with "the jaws would open into …" when they would swing into a neighbour.
+- **Things standing on an agent-added object stay in the model.** A detection is only dropped when it is the same
+  thing as the agent's object (same place, height and length).
+
+Re-run: with the pink cube already on the foam, the mint block was picked and placed on the foam's free end in one
+go; the foam did not move, and both objects are listed as visible afterwards (`images/008…`). Still wrong: the
+block's box on the black foam comes out 12 cm tall, because depth has nothing to compare against on the foam.

@@ -204,6 +204,11 @@ def places(self: Episode, obj=None, target=None, point=None, max: int = 8) -> di
                     if not c["collision_free"]:
                         ok = False
                         notes.append("hits " + ", ".join(sorted({f"{x['link']}->{x['obstacle']}" for x in c["contacts"]})))
+                    else:  # letting go opens the jaws to full width: they must not swing into a neighbour
+                        c = self.check(q=r.q, held=False, ignore=[hid] + ([target] if target is not None else []), gripper_open=1.0)
+                        if not c["collision_free"]:
+                            ok = False
+                            notes.append("the jaws would open into " + ", ".join(sorted({x["obstacle"] for x in c["contacts"]})) + " on release")
                 else:
                     notes.append("out of reach" if not r.ok else "the approach from above is out of reach")
                 cands.append({"tcp": motion.T_to_pose7(T), "pre": motion.T_to_pose7(pre), "approach_m": back, "object_center": [float(xy[0]), float(xy[1]), float(top + h.size[2] / 2)],
@@ -459,7 +464,13 @@ def plan_place(self: Episode, obj, place, target=None, point=None, options=None,
     if all(s.get("ok") for s in segs) and segs[-1].get("q"):
         s2 = _seg(self, "descend", segs[-1]["q"][-1], _line(pre, Tp, SLOW), ignore=ign, held=hid)
         segs.append(s2)
-        segs.append({"kind": "release", "grip": 0.0, "ok": True, "duration": 0.8, "n_steps": 16})
+        rel = {"kind": "release", "grip": 0.0, "ok": True, "duration": 0.8, "n_steps": 16}
+        if s2.get("q"):  # the jaws open to full width here: check that width, not the one they hold the object at
+            c = self.check(q=s2["q"][-1], held=False, ignore=ign + [hid], gripper_open=1.0)
+            if not c["collision_free"]:
+                rel.update(ok=False, issues=[{"kind": "collision", "severity": "error", "step": 0, "message": "the jaws would open into "
+                                              + ", ".join(sorted({x["obstacle"] for x in c["contacts"]})) + " on release: turn the jaws or leave more room"}])  # fmt: skip
+        segs.append(rel)
         if s2.get("q"):
             back = Tp.copy()
             back[:3, 3] -= Tp[:3, 2] * opt["retreat"]

@@ -158,3 +158,14 @@ def test_viewer_map_geometry():
     assert np.allclose(to_map([0.2, 0.1]), [[-100, -200]])  # forward is up, the robot's left is left
     f = footprint({"obb": {"center": [0.3, 0, 0.01], "size": [0.06, 0.03, 0.02], "yaw_deg": 90}})
     assert np.allclose(np.ptp(f, axis=0), [0.03, 0.06])
+
+
+def test_something_standing_on_an_agent_object_is_still_seen():
+    from amp101.perception import Obj, Tracker
+
+    tr = Tracker()
+    tr.agent["mat"] = Obj("mat", "mat", (20, 20, 20), np.array([0.3, 0.0, 0.0015]), np.array([0.10, 0.05, 0.003]), 0.0, 0.0, source="agent")
+    cube = Obj("", "pink", (255, 0, 150), np.array([0.32, 0.0, 0.015]), np.array([0.03, 0.03, 0.03]), 0.0, 0.0)
+    same = Obj("", "black", (20, 20, 20), np.array([0.3, 0.0, 0.002]), np.array([0.10, 0.05, 0.004]), 0.0, 0.0)
+    tr.update([cube, same], None, now=0.0)
+    assert [o.label for o in tr.objects.values()] == ["pink"]  # the cube on the mat is kept, the mat's own detection is not

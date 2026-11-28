@@ -315,12 +315,77 @@ class Episode:
                 if self.held_yaw_rel is not None:
                     h.yaw_deg = _wrap90(_jaw_yaw(T) + self.held_yaw_rel)
                 h.state = "held"
+        if not fast and S.segmenter == "sam3":
+            self._follow_agent_objects(cam, caps)
         now = float(S.robot.read()["t"])
         for o in self.tracker.objects.values():  # right under the gripper it cannot be seen: that is no reason to forget it
             if geom.seg_dist_xy(o.center[:2], S.kin.flange(q)[:2, 3], S.kin.fk(q)[:2, 3]) < 0.06:
                 o.seen_t = now
         self.tracker.update(dets, self.held, now=now)
         self.tracker.notes = notes + [f"{o.id}: {o.note}" for o in self.tracker.all() if o.note]
+
+    def _follow_agent_objects(self, cam: str, caps) -> None:
+        """Objects the agent added are never replaced by perception, so nothing noticed when one was
+        pushed. Check each against the picture with SAM3: a mask from a point inside its box must
+        cover the box. If it does not, look around for a mask of the same size and colour and move
+        the box there; if none is found, say so in the object's note."""
+        from . import sam
+
+        S = self.S
+        img, m, T = S.cams[cam].read(), S.models[cam], S.T_base_cam
+        Tcb = geom.inv(T)
+        arm = perception.arm_mask(m, Tcb, caps, img.shape, 20)
+
+        def box_mask(o):
+            uv, z = m.project(Tcb, o.corners())
+            out = np.zeros(img.shape[:2], np.uint8)
+            if np.all(z > 0.03):
+                cv2.fillConvexPoly(out, cv2.convexHull(np.round(uv).astype(np.int32)), 1)
+            return out
+
+        for o in list(self.tracker.agent.values()):
+            if o.id == self.held:
+                continue
+            full = box_mask(o)
+            seen = full.copy()
+            for other in self.tracker.all():  # what stands on it hides part of it
+                if other.id != o.id and other.top_z > o.top_z + 0.005:
+                    seen[box_mask(other) > 0] = 0
+            if seen.sum() < 150 or (arm & (seen > 0)).sum() > 0.2 * seen.sum():
+                continue  # hidden by the arm or by what is on it: nothing to check now
+            d = cv2.distanceTransform(seen, cv2.DIST_L2, 3)
+            v, u = np.unravel_index(int(np.argmax(d)), d.shape)
+            r = sam.segment_point(img, u, v)
+            if r is None:
+                return  # no SAM3: leave the agent's objects alone
+            if (r[0] & (seen > 0)).sum() / max(1, (r[0] | (seen > 0)).sum()) >= 0.5:
+                o.state, o.note = "visible", ""
+                continue
+            want = cv2.cvtColor(np.uint8([[o.color[::-1]]]), cv2.COLOR_BGR2LAB)[0, 0].astype(float)
+            lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)
+            found = None
+            for rad in (0.6, 1.2):
+                for ang in np.linspace(0, 2 * math.pi, 8, endpoint=False):
+                    p = [o.center[0] + rad * max(o.size[:2]) * math.cos(ang), o.center[1] + rad * max(o.size[:2]) * math.sin(ang), o.top_z]
+                    pu, pv = m.project(Tcb, [p])[0][0]
+                    if not (0 <= pu < img.shape[1] and 0 <= pv < img.shape[0]) or arm[int(pv), int(pu)]:
+                        continue
+                    r = sam.segment_point(img, pu, pv)
+                    if r is None or not 0.5 < r[0].sum() / max(1, full.sum()) < 1.4:
+                        continue
+                    if np.linalg.norm(np.median(lab[r[0]], axis=0) - want) < 35:
+                        found = r[0]
+                        break
+                if found is not None:
+                    break
+            cnts = cv2.findContours(found.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0] if found is not None else []
+            fit = perception.lift_blob(m, T, max(cnts, key=cv2.contourArea).reshape(-1, 2), o.bottom_z, img.shape, img, height=float(o.size[2])) if len(cnts) else None
+            if fit is None:
+                o.state, o.note = "hidden", "not where the model has it any more: look at the picture and segment it again"
+                continue
+            moved = float(np.hypot(*(np.asarray(fit["center"]) - o.center[:2])))
+            o.center[:2], o.yaw_deg, o.state = fit["center"], float(fit["yaw"]), "visible"
+            o.note = f"it had moved {moved * 1000:.0f} mm: followed it (outline from SAM3)"
 
     def objects(self) -> list[dict]:
         return [o.to_json() for o in self.tracker.all()]

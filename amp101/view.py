@@ -61,7 +61,14 @@ def run(hz: float = 8.0, perceive: bool = True):
 
     from . import rh
 
-    ep = rh.connect()
+    for _ in range(60):  # started together with `amp serve`, which takes about 15 s to open the arm and the cameras
+        try:
+            ep = rh.connect()
+            break
+        except ConnectionRefusedError:
+            time.sleep(1)
+    else:
+        raise SystemExit("no episode server on port 6011: start `amp serve` first")
     rr.init("so101-amp", spawn=True)
     rr.log_file_from_path(str(URDF), static=True)
     tree = rr.urdf.UrdfTree.from_file_path(str(URDF))

@@ -273,5 +273,13 @@ tests/             simulator tests
 - **Cell timeouts:** a cell interrupted at its timeout does not stop a motion already sent.
 - **Wrist calibration:** about 5 mm, limited by the arm's repeatability at close range.
   `amp calibrate table-map` has not been run on the real arm.
-- **Licences:** the SO-101 URDF (`assets/so101/`) is TheRobotStudio's, Apache-2.0. The viewer
-  meshes are referenced from `third_party/so_arm101_pgripper`, which is not included.
+- **Viewer meshes:** they are referenced from `third_party/so_arm101_pgripper`, which is not
+  included; see [docs/troubleshooting.md](docs/troubleshooting.md).
+
+## Licence and acknowledgements
+
+Apache License 2.0 ([LICENSE](LICENSE)). The design follows Apple's AMP1, and a few short passages
+of the prompt and SDK references are adapted from Apple's `ml-amp` under its own licence; the
+SO-101 URDF is TheRobotStudio's. Details and notices are in
+[ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md). This project is not affiliated with or endorsed by
+Apple. If you use it in research, please cite the AMP paper (arXiv:2611.09892).

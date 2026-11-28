@@ -1,0 +1,10 @@
+so101-amp
+Copyright 2026 Atharva Bhorpe
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This project follows the design of Apple's AMP1 and contains a small amount of text adapted from
+Apple's AMP software, and a third-party robot description. See ACKNOWLEDGEMENTS.md for the
+notices and licence terms that apply to those parts.
+
+This project is not affiliated with, sponsored by or endorsed by Apple Inc.

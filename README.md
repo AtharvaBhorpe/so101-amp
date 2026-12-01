@@ -282,4 +282,30 @@ Apache License 2.0 ([LICENSE](LICENSE)). The design follows Apple's AMP1, and a 
 of the prompt and SDK references are adapted from Apple's `ml-amp` under its own licence; the
 SO-101 URDF is TheRobotStudio's. Details and notices are in
 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md). This project is not affiliated with or endorsed by
-Apple. If you use it in research, please cite the AMP paper (arXiv:2611.09892).
+Apple.
+
+## Citation
+
+This project builds on the AMP paper. If you use it in research, please cite that paper:
+
+```bibtex
+@article{2026amp,
+  title   = {On Agentic Manipulation Policies},
+  author  = {Bagherieh, Omid and
+             Appiah Balaji, Naveen Nikamanth and
+             Chen, Chen and
+             Gonzalez, Jesse T. and
+             Heravi, Negin and
+             Islam, Fahad and
+             Li, Xueting and
+             Regli, Jean-Baptiste and
+             Ren, Kejia and
+             {\v{S}}vec, Petr and
+             Yoon, David J. and
+             M{\"u}ller, Matthias and
+             Koltun, Vladlen},
+  journal = {arXiv preprint arXiv:2611.09892},
+  url     = {https://arxiv.org/abs/2611.09892},
+  year    = {2026}
+}
+```
